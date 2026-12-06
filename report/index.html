@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MARGIN: Recovery Window — Elodin Flight-Test Workbench</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="MARGIN Recovery Window">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="3" width="2.5" height="18" fill="#16191B"/>
+          <rect x="7" y="7" width="2.5" height="10" fill="#16191B"/>
+          <rect x="12" y="3" width="2.5" height="14" fill="#B64A32"/>
+          <rect x="19.5" y="3" width="2.5" height="18" fill="#16191B"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-wordmark">MARGIN<span class="brand-dot">.</span></span>
+          <span class="brand-sub">RECOVERY WINDOW<br>ELODIN v0.22.0</span>
+        </div>
+      </div>
+
+      <nav class="primary-tabs" aria-label="Workbench views">
+        <div role="tablist" aria-label="Investigation sections" class="tablist" id="main-tablist">
+          <button type="button" role="tab" id="tab-observe" aria-selected="true" tabindex="0" data-tab="observe">Observe</button>
+          <button type="button" role="tab" id="tab-investigate" aria-selected="false" tabindex="-1" data-tab="investigate">Investigate</button>
+          <button type="button" role="tab" id="tab-aleph" aria-selected="false" tabindex="-1" data-tab="aleph">Aleph &amp; ML</button>
+          <button type="button" role="tab" id="tab-sweep" aria-selected="false" tabindex="-1" data-tab="sweep">Sweep</button>
+          <button type="button" role="tab" id="tab-lab" aria-selected="false" tabindex="-1" data-tab="lab">Live Lab</button>
+        </div>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="evidence-pill" id="evidence-pill">
+          <span class="evidence-dot" aria-hidden="true"></span>
+          <span id="evidence-pill-text">RECORDED NATIVE · ELODIN v0.22.0</span>
+        </span>
+        <button type="button" class="icon-btn" id="open-about-btn" aria-label="Methodology and model assumptions">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.75" stroke="currentColor" stroke-width="1.35"/>
+            <path d="M8 7.2V11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="8" cy="4.8" r="0.85" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <section class="masthead" aria-labelledby="page-title">
+      <div class="masthead-left">
+        <p class="eyebrow">OBSERVATION-WORKER STALENESS &nbsp;/&nbsp; HOVER CORRIDOR BENCHMARK</p>
+        <h1 id="page-title" tabindex="-1">The worker recovered. <span class="h1-muted">Why did the flight fail later?</span></h1>
+        <p class="meta-strip" id="masthead-meta">
+          <span>Fixed pause onset 3.70 s</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>&plusmn;0.75 m corridor (&plusmn;0.57 m center limit)</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>66 native Monte Carlo pairs</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Stored-reference drift &amp; AoI excess</span>
+        </p>
+      </div>
+      <div class="masthead-right">
+        <button type="button" class="text-link-btn" id="toggle-brief-btn" aria-expanded="true">Hide 15s brief</button>
+        <button type="button" class="text-link-btn" id="masthead-about-btn">Methodology <span aria-hidden="true">&#8599;</span></button>
+      </div>
+    </section>
+
+    <!-- 15-Second Plain-English Onboarding Brief (collapsible) -->
+    <section class="brief-strip" id="brief-strip" aria-label="15-second plain-English overview">
+      <div class="brief-grid">
+        <div class="brief-step">
+          <span class="brief-num">01</span>
+          <div>
+            <strong>The Flight-Computer Split</strong>
+            <p>Like Elodin <b>Aleph</b>, a fast 500 Hz motor loop (<code>STM32H7</code>) relies on a slower 50 Hz Linux/GPU worker (<code>Orin NX</code>) over <code>elodin-db</code>.</p>
+          </div>
+        </div>
+        <div class="brief-step">
+          <span class="brief-num">02</span>
+          <div>
+            <strong>The Recovery-Window Paradox</strong>
+            <p>Freeze the worker 500 ms during a gust. Both queues hit the <em>exact same</em> 520 ms peak staleness &mdash; yet <b>FIFO</b> drains 25 stale frames (reversing 73% of commands) and hits the wall <b>782 ms after recovery</b>, when data is already 14 ms fresh.</p>
+          </div>
+        </div>
+        <div class="brief-step">
+          <span class="brief-num">03</span>
+          <div>
+            <strong>Inspect, Verify, or Break It Live</strong>
+            <p>Scrub native <b>Elodin v0.22.0</b> traces below, explore <b>FP32/INT8</b> neural inference &amp; <b>Elodin Foundry</b> repair in <button type="button" class="inline-jump" data-jump-tab="aleph">Aleph &amp; ML</button>, or inject stalls live in <button type="button" class="inline-jump" data-jump-tab="lab">Live Lab</button>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scenario-bar" aria-label="Incident case selection and playback">
+      <div class="scenario-select-wrap">
+        <label for="case-select" class="micro-label">INCIDENT CASE</label>
+        <div class="select-row">
+          <select id="case-select" class="scenario-select" aria-describedby="scenario-desc"></select>
+          <span class="status-chip" id="case-class-badge">CLEARANCE REGRESSION</span>
+        </div>
+        <p class="scenario-desc" id="scenario-desc">
+          Loading recorded native Elodin v0.22.0 comparison evidence&hellip;
+        </p>
+      </div>
+
+      <div class="scenario-cta-wrap">
+        <span class="micro-label" id="cta-status-label">500 ms pause · FIFO vs Latest-pending</span>
+        <div class="cta-row">
+          <button type="button" class="btn-primary" id="hero-play-btn">
+            <span class="btn-icon" id="hero-play-icon" aria-hidden="true">&#9654;</span>
+            <span id="hero-play-text">Play incident</span>
+          </button>
+          <button type="button" class="btn-ghost" id="jump-worst-btn" title="Jump to worst clearance excursion">
+            Worst <span class="mono" id="jump-worst-time">5.214 s</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: OBSERVE (3D FLIGHT CORRIDOR + LIVE WORKER QUEUE VISUALIZER) -->
+    <!-- ================================================================ -->
+    <div role="tabpanel" id="panel-observe" aria-labelledby="tab-observe" class="tabpanel-slot">
+      <div class="tabpanel-inner">
+        <div class="observe-stage">
+          <!-- Left 65%: Frontier Three.js 3D Flight Corridor -->
+          <div class="viewport-card">
+            <div class="viewport-canvas-host" id="corridor-3d-host">
+              <!-- Top-left technical crosshair label -->
+              <div class="vp-top-left" aria-hidden="true">
+                <span class="vp-cross">+</span>
+                <span class="vp-title">CORRIDOR FLIGHT CELL</span>
+                <span class="vp-divider">|</span>
+                <span id="vp-preset-label">3D Perspective &middot; &plusmn;0.75 m walls</span>
+              </div>
+
+              <!-- Top-right compact camera & layer controls -->
+              <div class="vp-toolbar" role="toolbar" aria-label="3D viewport camera and layers">
+                <div class="vp-tool-group" role="group" aria-label="Camera angle">
+                  <button type="button" class="vp-btn is-active" data-cam="3d" title="3D Perspective">3D</button>
+                  <button type="button" class="vp-btn" data-cam="yz" title="Parallax-free Y-Z Cross-Section">Y-Z</button>
+                  <button type="button" class="vp-btn" data-cam="top" title="Overhead Track">Top</button>
+                  <button type="button" class="vp-btn" data-cam="breach" title="Close-up on breached wall">Breach</button>
+                </div>
+                <span class="vp-tool-sep" aria-hidden="true"></span>
+                <div class="vp-tool-group" role="group" aria-label="3D overlays">
+                  <button type="button" class="vp-btn is-active" id="toggle-envelopes" aria-pressed="true" title="Toggle 0.18 m exclusion spheres">Env</button>
+                  <button type="button" class="vp-btn is-active" id="toggle-trails" aria-pressed="true" title="Toggle 3D flight trails">Trails</button>
+                  <button type="button" class="vp-btn" id="toggle-repair-3d" aria-pressed="false" title="Overlay independent verified-repair run">Repair</button>
+                </div>
+              </div>
+
+              <!-- Left-edge TACIT-style giant tabular readout -->
+              <div class="vp-hero-metric" aria-live="off">
+                <span class="vp-metric-kicker" id="vp-metric-kicker">FIFO clearance at 5.214 s</span>
+                <div class="vp-metric-value-row">
+                  <span class="vp-metric-num" id="vp-cand-clr">-93.2</span>
+                  <span class="vp-metric-unit">mm</span>
+                </div>
+                <div class="vp-metric-rule" id="vp-metric-rule"></div>
+                <div class="vp-metric-subgrid">
+                  <div><span class="dot dot-ref"></span>Latest <strong id="vp-ref-clr">+116.5 mm</strong></div>
+                  <div><span class="dot dot-drift"></span>Drift <strong id="vp-drift-mm">280.9 mm</strong></div>
+                  <div><span class="dot dot-cand"></span>FIFO src age <strong id="vp-cand-age">14 ms</strong></div>
+                </div>
+              </div>
+
+              <!-- Vertical drafting-sheet micro-scale on far left -->
+              <div class="vp-vertical-scale" aria-hidden="true">
+                ELODIN v0.22.0 &nbsp;/&nbsp; R = 0.18 m &nbsp;/&nbsp; &plusmn;0.75 m CORRIDOR
+              </div>
+
+              <!-- Bottom-left vehicle legend -->
+              <div class="vp-legend" aria-hidden="true">
+                <span><i class="swatch swatch-ref"></i>Latest-pending (ref)</span>
+                <span><i class="swatch swatch-cand"></i>FIFO (candidate)</span>
+                <span id="vp-legend-repair" hidden><i class="swatch swatch-rep"></i>Verified repair</span>
+                <span id="vp-gust-pill" class="vp-gust-pill" hidden>LATERAL GUST ACTIVE &rarr; +y</span>
+              </div>
+
+              <!-- Bottom-right honesty badge -->
+              <div class="vp-honesty-badge">
+                Recorded native Elodin v0.22.0 &middot; Drag to orbit &middot; Scroll to zoom
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 35%: Crisp Alabaster Instrument Sidebar -->
+          <aside class="observe-sidebar" aria-label="Observation worker queue and live verdict">
+            <div class="sidebar-head">
+              <span class="micro-label">OBSERVATION WORKER</span>
+              <span class="phase-pill" id="phase-pill">WORST EXCURSION</span>
+            </div>
+
+            <!-- Live Queue Visualizer -->
+            <div class="queue-panel">
+              <div class="queue-header-row">
+                <h2 class="panel-h2">Queue discipline comparison</h2>
+                <span class="mono-small" id="queue-cursor-time">t = 5.214 s</span>
+              </div>
+              <p class="panel-sub" id="queue-phase-caption">
+                Both policies hit the exact same 520 ms peak age during the pause. FIFO's backlog drains stale frames after recovery, pushing momentum past the wall.
+              </p>
+
+              <!-- Lane 1: Latest-pending -->
+              <div class="queue-lane">
+                <div class="lane-meta">
+                  <span class="lane-name"><span class="dot dot-ref"></span>Latest-pending</span>
+                  <span class="mono-small" id="lane-ref-stat">slot 0/1 &middot; age 14 ms</span>
+                </div>
+                <div class="lane-diagram">
+                  <div class="worker-slot" id="ref-active-slot" title="Non-preemptive 6 ms worker service slot">
+                    <span class="slot-tag">SVC</span>
+                    <span class="slot-id" id="ref-active-id">#260</span>
+                  </div>
+                  <div class="buffer-track buffer-latest" id="ref-wait-slots" aria-label="Latest-pending single waiting slot"></div>
+                </div>
+              </div>
+
+              <!-- Lane 2: FIFO -->
+              <div class="queue-lane">
+                <div class="lane-meta">
+                  <span class="lane-name"><span class="dot dot-cand"></span>FIFO queue</span>
+                  <span class="mono-small" id="lane-cand-stat">backlog 0 &middot; age 14 ms</span>
+                </div>
+                <div class="lane-diagram">
+                  <div class="worker-slot" id="cand-active-slot" title="Non-preemptive 6 ms worker service slot">
+                    <span class="slot-tag">SVC</span>
+                    <span class="slot-id" id="cand-active-id">#260</span>
+                  </div>
+                  <div class="buffer-track buffer-fifo" id="cand-wait-slots" aria-label="FIFO waiting backlog"></div>
+                </div>
+              </div>
+
+              <div class="aoi-metric-strip aoi-metric-strip-4">
+                <div class="aoi-cell has-tip" title="Peak number of stale sensor frames queued in FIFO during the Orin worker stall.">
+                  <span class="micro-label">FIFO BACKLOG</span>
+                  <strong class="mono-val" id="stat-peak-queue">25 frames</strong>
+                </div>
+                <div class="aoi-cell has-tip" title="How long FIFO spends draining old queued frames after the worker wakes up at recovery.">
+                  <span class="micro-label">DRAIN TIME</span>
+                  <strong class="mono-val" id="stat-drain-ms">162 ms</strong>
+                </div>
+                <div class="aoi-cell has-tip" title="Cumulative extra observation staleness (integral of age difference) suffered by FIFO after recovery.">
+                  <span class="micro-label">AOI EXCESS</span>
+                  <strong class="mono-val" id="stat-aoi-excess">52.88 ms&middot;s</strong>
+                </div>
+                <div class="aoi-cell has-tip" title="Closed-loop Directional SNR during backlog drain: stabilizing thrust signal vs. orthogonal/wrong-way thrust noise (lower = worse phase reversal).">
+                  <span class="micro-label">DRAIN dSNR</span>
+                  <strong class="mono-val" id="stat-drain-dsnr">0.15</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3-Number Proof Summary -->
+            <div class="proof-strip">
+              <div class="proof-card">
+                <span class="micro-label">LATEST-PENDING</span>
+                <strong class="proof-num clr-ref" id="proof-ref-clr">+116.5 mm</strong>
+                <span class="proof-sub" id="proof-ref-verdict">PASS · all 5 monitors</span>
+              </div>
+              <div class="proof-card">
+                <span class="micro-label">FIFO CANDIDATE</span>
+                <strong class="proof-num clr-cand" id="proof-cand-clr">-93.2 mm</strong>
+                <span class="proof-sub" id="proof-cand-verdict">FAIL · clearance breach</span>
+              </div>
+              <div class="proof-card">
+                <span class="micro-label">PEAK GUIDANCE AGE</span>
+                <strong class="proof-num" id="proof-peak-age">520 ms</strong>
+                <span class="proof-sub">Identical for both</span>
+              </div>
+            </div>
+
+            <!-- Stored-reference drift & early warning callout -->
+            <div class="forensic-note" id="observe-forensic-note">
+              <div class="forensic-note-head">
+                <span class="micro-label">CAUSAL DISCOVERY</span>
+                <span class="drift-pill" id="observe-drift-pill">DRIFT BREACH</span>
+              </div>
+              <p id="observe-note-body">
+                At worst penetration (5.214 s), FIFO's applied command already uses a fresh 14 ms observation (#260). Stored-reference drift (&ge;10 mm) flags the divergence at 4.372 s &mdash; 610 ms before the wall breach.
+              </p>
+            </div>
+
+            <div class="sidebar-actions">
+              <button type="button" class="btn-secondary" id="goto-investigate-btn">
+                Inspect traces &amp; lineage &rarr;
+              </button>
+              <button type="button" class="btn-outline" id="copy-live-editor-btn">
+                Copy live Editor CLI
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Bottom Anchored Transport & Mission Phase Timeline -->
+        <section class="transport-bar" aria-label="Playback transport and mission timeline">
+          <div class="transport-controls">
+            <button type="button" class="t-btn t-btn-play" id="t-play-btn" aria-label="Play or pause">
+              <span id="t-play-icon" aria-hidden="true">&#9654;</span>
+            </button>
+            <button type="button" class="t-btn" id="t-step-back" aria-label="Step back one recorded sample" title="Step back (Left Arrow)">&lsaquo;</button>
+            <button type="button" class="t-btn" id="t-step-fwd" aria-label="Step forward one recorded sample" title="Step forward (Right Arrow)">&rsaquo;</button>
+            <div class="speed-group" role="group" aria-label="Playback speed">
+              <button type="button" class="spd-btn" data-speed="0.25">0.25&times;</button>
+              <button type="button" class="spd-btn is-active" data-speed="0.5">0.5&times;</button>
+              <button type="button" class="spd-btn" data-speed="1">1&times;</button>
+              <button type="button" class="spd-btn" data-speed="2">2&times;</button>
+            </div>
+            <div class="time-readout mono" id="t-readout">5.214 / 12.000 s</div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <div class="phase-ribbon" id="phase-ribbon" aria-hidden="true"></div>
+            <label for="time-scrubber" class="visually-hidden">Simulation playback time in microseconds</label>
+            <input type="range" id="time-scrubber" class="scrubber" min="0" max="12000000" step="2000" value="5214000">
+          </div>
+
+          <div class="milestone-pills" id="milestone-pills" aria-label="Jump to mission milestones">
+            <button type="button" class="m-pill" data-jump="gust">Gust 3.00s</button>
+            <button type="button" class="m-pill" data-jump="pause">Pause 3.70s</button>
+            <button type="button" class="m-pill" data-jump="recovery">Recovery 4.20s</button>
+            <button type="button" class="m-pill" data-jump="divergence">1st Div</button>
+            <button type="button" class="m-pill" data-jump="drift">Drift &ge;10mm</button>
+            <button type="button" class="m-pill" data-jump="breach">Breach</button>
+            <button type="button" class="m-pill is-accent" data-jump="worst">Worst</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: INVESTIGATE (FORENSIC TRACES, DRIFT, AOI & LINEAGE)       -->
+    <!-- ================================================================ -->
+    <div role="tabpanel" id="panel-investigate" aria-labelledby="tab-investigate" class="tabpanel-slot" hidden="until-found">
+      <div class="tabpanel-inner">
+        <div class="inv-toolbar">
+          <div class="inv-toolbar-left">
+            <h2 class="panel-h2">Synchronized forensic telemetry</h2>
+            <span class="mono-small" id="inv-cursor-summary">Cursor 5.214 s &middot; Click any chart to scrub 3D corridor and lineage</span>
+          </div>
+          <div class="inv-toolbar-right">
+            <div class="seg-control" role="group" aria-label="Time axis range">
+              <button type="button" class="seg-btn is-active" data-window="event">Event window (2.5&ndash;6.5 s)</button>
+              <button type="button" class="seg-btn" data-window="full">Full flight (0&ndash;12 s)</button>
+            </div>
+            <button type="button" class="btn-outline-sm" id="inv-toggle-repair" aria-pressed="false">
+              Overlay verified repair
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Synchronized Precision SVG Charts -->
+        <div class="charts-stack">
+          <figure class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h3 class="chart-title">Corridor clearance margin (m)</h3>
+                <p class="chart-sub">Minimum wall clearance <code>0.75 &minus; 0.18 &minus; |y(t)|</code>. Negative values breach the declared boundary.</p>
+              </div>
+              <div class="chart-legend">
+                <span><i class="swatch swatch-ref"></i>Latest-pending</span>
+                <span><i class="swatch swatch-cand"></i>FIFO</span>
+                <span class="legend-repair-item" hidden><i class="swatch swatch-rep"></i>Verified repair</span>
+              </div>
+            </div>
+            <div class="svg-host" id="chart-clearance"></div>
+          </figure>
+
+          <div class="charts-two-col">
+            <figure class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <h3 class="chart-title">Stored-reference trajectory drift (mm)</h3>
+                  <p class="chart-sub"><code>||p_fifo(t) &minus; p_latest(t)||</code>. Flags silent drift at 10 mm before breach.</p>
+                </div>
+                <span class="mono-small" id="chart-drift-badge">Peak 280.9 mm</span>
+              </div>
+              <div class="svg-host" id="chart-drift"></div>
+            </figure>
+
+            <figure class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <h3 class="chart-title">Applied observation age (ms) &mdash; exact piecewise-linear</h3>
+                  <p class="chart-sub">Zero smoothing. Shaded post-recovery area = cumulative staleness excess (&int;&Delta;AoI dt).</p>
+                </div>
+                <span class="mono-small" id="chart-aoi-badge">Excess 52.88 ms&middot;s</span>
+              </div>
+              <div class="svg-host" id="chart-age"></div>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Causal Lineage Inspector -->
+        <section class="lineage-card" aria-labelledby="lineage-heading">
+          <div class="lineage-head">
+            <div>
+              <h3 id="lineage-heading" class="chart-title">Ending-interval causal command lineage at <span class="mono" id="lineage-time">5.214 s</span></h3>
+              <p class="chart-sub">Exact actuator lineage active on interval <code>[t &minus; dt, t)</code> reconstructed from <code>events.jsonl</code>.</p>
+            </div>
+            <span class="mono-small" id="lineage-diff-pill">Obs delta: identical</span>
+          </div>
+          <div class="lineage-grid" id="lineage-grid"></div>
+        </section>
+
+        <!-- 5-Monitor Physical Contract & Proofs Grid -->
+        <div class="proofs-layout">
+          <section class="card-block">
+            <h3 class="chart-title">Physical safety contract &amp; STL robustness</h3>
+            <p class="chart-sub">All 5 declared monitors scored authoritatively from native Elodin <code>trace.csv</code>.</p>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="monitors-caption">
+              <table class="data-table">
+                <caption id="monitors-caption" class="visually-hidden">Five physical safety monitors comparing Latest-pending reference and FIFO candidate</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Monitor</th>
+                    <th scope="col">Latest-pending</th>
+                    <th scope="col">FIFO candidate</th>
+                    <th scope="col">STL <span style="text-transform:none">&rho;</span> (Cand)</th>
+                  </tr>
+                </thead>
+                <tbody id="monitors-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card-block">
+            <h3 class="chart-title">Verification proofs &amp; provenance</h3>
+            <div class="proof-kv-list" id="verification-proofs"></div>
+
+            <div class="cli-box">
+              <span class="micro-label">REPRODUCE OR STREAM LIVE IN ELODIN EDITOR</span>
+              <div class="cli-row">
+                <code id="cli-live-cmd">uv run margin replay out/scan --duration-ms 500 --live --start-s 2.8</code>
+                <button type="button" class="copy-btn" data-copy="cli-live-cmd">Copy</button>
+              </div>
+              <div class="cli-row">
+                <code id="cli-repro-cmd">uv run margin run --duration-ms 500 --out out/repro_d0500</code>
+                <button type="button" class="copy-btn" data-copy="cli-repro-cmd">Copy</button>
+              </div>
+              <div class="cli-row">
+                <code id="cli-archive-cmd">uv run margin replay out/scan --duration-ms 500</code>
+                <button type="button" class="copy-btn" data-copy="cli-archive-cmd">Copy</button>
+              </div>
+              <div class="download-row">
+                <button type="button" class="btn-outline-sm" id="dl-case-btn">Download case.json</button>
+                <button type="button" class="btn-outline-sm" id="dl-summary-btn">Download summary.json</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: SWEEP & REGRESSION (66-PAIR MONTE CARLO STUDY & CI GATE)  -->
+    <!-- ================================================================ -->
+    <div role="tabpanel" id="panel-sweep" aria-labelledby="tab-sweep" class="tabpanel-slot" hidden="until-found">
+      <div class="tabpanel-inner">
+        <!-- Interactive Predict-the-Boundary Challenge -->
+        <section class="challenge-card" aria-labelledby="challenge-heading">
+          <div class="challenge-left">
+            <span class="micro-label">BOUNDARY INTUITION CHECK</span>
+            <h2 id="challenge-heading" class="panel-h2">Predict the smallest failing pause duration</h2>
+            <p class="panel-sub">
+              Both policies suffer identical peak observation age during a pause. On the exhaustive 10 ms grid (0&ndash;500 ms at onset 3.70 s), what is the shortest pause where FIFO's backlog drain breaches the corridor?
+            </p>
+          </div>
+          <div class="challenge-controls">
+            <div class="challenge-slider-row">
+              <label for="guess-slider" class="micro-label">YOUR ESTIMATE</label>
+              <strong class="mono-val" id="guess-readout">300 ms</strong>
+            </div>
+            <input type="range" id="guess-slider" min="0" max="500" step="10" value="300" class="scrubber">
+            <div class="challenge-btn-row">
+              <button type="button" class="btn-primary-sm" id="reveal-guess-btn">Reveal native result</button>
+              <button type="button" class="btn-ghost-sm" id="load-witness-btn" hidden>Inspect 470 ms witness in 3D &rarr;</button>
+            </div>
+            <p class="challenge-result" id="challenge-result" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- 66-Pair Sweep Curve + Interactive Duration Matrix -->
+        <section class="chart-card" aria-labelledby="sweep-curve-title">
+          <div class="chart-head">
+            <div>
+              <h3 id="sweep-curve-title" class="chart-title">Clearance margin &amp; stored-reference drift across 66 native Monte Carlo pairs</h3>
+              <p class="chart-sub">0&ndash;500 ms exhaustive 10 ms minimum-witness grid (51 pairs) + 520&ndash;800 ms coarse 20 ms scan (15 pairs). Click any point to load in 3D.</p>
+            </div>
+            <span class="mono-small" id="minimum-witness-badge">Confirmed minimum: 470 ms</span>
+          </div>
+          <div class="svg-host" id="chart-sweep"></div>
+          <div class="duration-matrix" id="duration-matrix" role="group" aria-label="Select pause duration case"></div>
+        </section>
+
+        <!-- Stored-Reference Drift Regression Table -->
+        <section class="card-block" aria-labelledby="reg-table-heading">
+          <div class="table-header-row">
+            <div>
+              <h3 id="reg-table-heading" class="chart-title">Monte Carlo stored-reference drift regression ledger</h3>
+              <p class="chart-sub" id="reg-table-sub">Flags silent trajectory drift (&ge;10 mm) earlier than hard pass/fail clearance checks.</p>
+            </div>
+            <div class="filter-pills" id="drift-filters" role="group" aria-label="Filter runs by drift classification">
+              <button type="button" class="f-pill is-active" data-filter="ALL">All</button>
+              <button type="button" class="f-pill" data-filter="DRIFT_BREACH">Drift breach</button>
+              <button type="button" class="f-pill" data-filter="DRIFT_SUBTHRESHOLD">Sub-threshold drift</button>
+              <button type="button" class="f-pill" data-filter="BOTH_FAIL_DRIFT">Both fail</button>
+              <button type="button" class="f-pill" data-filter="ZERO_DRIFT">Zero drift</button>
+            </div>
+          </div>
+          <div class="table-wrapper table-wrapper-tall" tabindex="0" role="region" aria-labelledby="reg-table-caption">
+            <table class="data-table">
+              <caption id="reg-table-caption" class="visually-hidden">All 66 Monte Carlo pairs with clearance margins, stored-reference drift, cumulative staleness excess, and regression status</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Case</th>
+                  <th scope="col">Pause</th>
+                  <th scope="col">Grid</th>
+                  <th scope="col">Latest Clr</th>
+                  <th scope="col">FIFO Clr</th>
+                  <th scope="col">Peak Drift</th>
+                  <th scope="col">AoI Excess</th>
+                  <th scope="col">Drain</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="regression-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Frozen CI Regression Gate Card -->
+        <section class="ci-card" aria-labelledby="ci-heading">
+          <div class="ci-left">
+            <span class="micro-label">PORTABLE CI REGRESSION GATE</span>
+            <h3 id="ci-heading" class="chart-title">Frozen release case: <code>cases/recovery-window.json</code></h3>
+            <p class="panel-sub">Reruns reference, FIFO candidate, and an independent repaired-latest branch on Elodin v0.22.0 without mutating the case file. Exits <code>0</code> (MATCHED), <code>1</code> (CHANGED), <code>2</code> (INVALID), or <code>3</code> (INCOMPATIBLE).</p>
+          </div>
+          <div class="ci-right">
+            <div class="cli-row">
+              <code id="cli-verify-cmd">uv run margin verify cases/recovery-window.json --out out/verify</code>
+              <button type="button" class="copy-btn" data-copy="cli-verify-cmd">Copy</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: ALEPH HARDWARE, NEURAL ESTIMATOR & ELODIN FOUNDRY         -->
+    <!-- ================================================================ -->
+    <div role="tabpanel" id="panel-aleph" aria-labelledby="tab-aleph" class="tabpanel-slot" hidden="until-found">
+      <div class="tabpanel-inner" id="aleph-root">
+        <div class="aleph-loading-state" id="aleph-loading">Loading Aleph Neural &amp; Elodin Foundry benchmark artifacts&hellip;</div>
+        <div id="aleph-content" hidden>
+          <!-- Section 1: Aleph Two-Tier Hardware Architecture -->
+          <section class="card-block aleph-hero-card">
+            <div class="aleph-head-row">
+              <div>
+                <span class="micro-label">ALEPH TWO-TIER FLIGHT COMPUTER ARCHITECTURE</span>
+                <h2 class="panel-h2">Why onboard ML pauses break flight corridors &mdash; and how to verify them</h2>
+              </div>
+              <span class="status-chip chip-pass">NATIVE ELODIN v0.22.0 · 8 VERIFIED FLIGHTS</span>
+            </div>
+            <div class="aleph-tiers" id="aleph-tiers"></div>
+            <p class="aleph-citation" id="aleph-citation"></p>
+          </section>
+
+          <!-- Section 2: Real JAX 4-Layer Temporal Neural Estimator (FP32 vs INT8) -->
+          <section class="card-block">
+            <div class="aleph-head-row">
+              <div>
+                <span class="micro-label">JAX TEMPORAL NEURAL ESTIMATOR &middot; FP32 VS SYMMETRIC PER-CHANNEL INT8</span>
+                <h3 class="chart-title">Closed-loop neural guidance, quantization parity &amp; silent decoder drift</h3>
+                <p class="chart-sub" id="aleph-net-arch">TemporalConv(3&times;4&rarr;16) &rarr; FC(48) &rarr; FC(48) &rarr; ZeroMeanHead(2, bias=False)</p>
+              </div>
+              <span class="mono-small" id="aleph-parity-badge">FP32 vs INT8 parity: 0.33 mm</span>
+            </div>
+
+            <div class="aleph-kpi-grid" id="aleph-neural-kpis"></div>
+
+            <div class="aleph-chart-controls">
+              <span class="micro-label">NATIVE ELODIN v0.22.0 CLEARANCE TRACES (2.5&ndash;6.5 s)</span>
+              <div class="filter-pills" id="aleph-trace-filters">
+                <button type="button" class="f-pill is-active" data-aleph-group="all">All 8 flights</button>
+                <button type="button" class="f-pill" data-aleph-group="quant">FP32 vs INT8</button>
+                <button type="button" class="f-pill" data-aleph-group="drift">Silent Drift vs ReFIT</button>
+                <button type="button" class="f-pill" data-aleph-group="foundry">Foundry FIFO Repair</button>
+              </div>
+            </div>
+            <div class="aleph-trace-legend" id="aleph-trace-legend" aria-label="Trace color key"></div>
+            <div class="svg-host" id="chart-aleph-traces"></div>
+
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Native Elodin neural and Foundry scenario results">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Native Elodin Scenario</th>
+                    <th scope="col" title="Queue policy and modeled Orin NX full perception-pipeline service slot (6 ms FP32 vs 4 ms INT8).">Policy &middot; Orin Slot (modeled)</th>
+                    <th scope="col">Min Clearance</th>
+                    <th scope="col">Drain dSNR</th>
+                    <th scope="col">Phase Rev</th>
+                    <th scope="col">Peak Queue</th>
+                    <th scope="col">Verdict</th>
+                  </tr>
+                </thead>
+                <tbody id="aleph-scenarios-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Section 3: Verified by Elodin Foundry -->
+          <div class="foundry-grid">
+            <section class="card-block">
+              <span class="micro-label">ELODIN FOUNDRY &middot; AUTO-ONTOLOGY COMPILER</span>
+              <h3 class="chart-title">Sensor-isolation proof across STM32H7 &harr; Orin NX</h3>
+              <p class="chart-sub">Static AST causal ECS graph verification over <code>margin/aleph_world.py</code> &mdash; zero ground-truth peeking by estimator or attitude mixer.</p>
+              <div class="ecs-dag" id="foundry-ecs-dag"></div>
+              <div class="foundry-verdict-bar" id="foundry-ontology-verdict"></div>
+            </section>
+
+            <section class="card-block">
+              <span class="micro-label">ELODIN FOUNDRY &middot; CLOSED-LOOP SYNTHESIZER</span>
+              <h3 class="chart-title">Dual-clock staleness compensator survives 500 ms FIFO</h3>
+              <p class="chart-sub">Seeded LHS + shrink-box evolutionary optimization (36 trials) verified natively on Elodin v0.22.0 with zero nominal regression.</p>
+              <div class="synth-compare" id="foundry-synth-compare"></div>
+              <div class="spearman-list" id="foundry-synth-spearman"></div>
+            </section>
+          </div>
+
+          <div class="foundry-grid">
+            <section class="card-block">
+              <span class="micro-label">ELODIN FOUNDRY &middot; ADVERSARIAL FAULT DISCOVERY</span>
+              <h3 class="chart-title">Worst-case fault envelope (36 evolutionary trials)</h3>
+              <p class="chart-sub" id="foundry-adv-sub">Searching pause onset &times; duration &times; gust peak for maximum FIFO clearance collapse while Latest-pending still passes.</p>
+              <div class="svg-host" id="chart-foundry-adv"></div>
+              <div class="spearman-list" id="foundry-adv-spearman"></div>
+            </section>
+
+            <section class="card-block">
+              <span class="micro-label">ELODIN FOUNDRY &middot; INDEPENDENT TELEMETRY VERIFIER</span>
+              <h3 class="chart-title">Tamper-evident native Elodin DB verification ledger</h3>
+              <p class="chart-sub">Independent parquet checks via <code>elodin_workbench.analysis.verifier</code> over exported native Elodin v0.22.0 databases.</p>
+              <div class="verifier-cards" id="foundry-verifier-cards"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: LIVE FLIGHT LAB & ALEPH QUALIFICATION CHALLENGE           -->
+    <!-- ================================================================ -->
+    <div role="tabpanel" id="panel-lab" aria-labelledby="tab-lab" class="tabpanel-slot" hidden="until-found">
+      <div class="tabpanel-inner" id="lab-root">
+        <div class="lab-banner">
+          <div>
+            <span class="micro-label">INTERACTIVE SANDBOX &middot; CLIENT-SIDE 500 HZ RK4 PHYSICS MIRROR</span>
+            <h2 class="panel-h2">Live Flight Lab &amp; Aleph Qualification Challenge</h2>
+          </div>
+          <div class="lab-banner-right">
+            <span class="phase-pill" id="lab-status-pill">LIVE 500 HZ SANDBOX</span>
+            <span class="qual-count-pill" id="lab-qual-count">0 / 3 stages qualified</span>
+          </div>
+        </div>
+
+        <div class="observe-stage">
+          <!-- Left: Live Interactive 3D Flight Cell -->
+          <div class="viewport-card">
+            <div class="viewport-canvas-host" id="lab-3d-host">
+              <div class="vp-top-left" aria-hidden="true">
+                <span class="vp-cross">+</span>
+                <span class="vp-title">LIVE FAULT-INJECTION CELL</span>
+                <span class="vp-divider">|</span>
+                <span>500 Hz RK4 mirror &middot; &plusmn;0.75 m corridor</span>
+              </div>
+              <div class="vp-toolbar" role="toolbar" aria-label="Lab 3D camera">
+                <div class="vp-tool-group" role="group" aria-label="Lab camera angle">
+                  <button type="button" class="vp-btn is-active" data-lab-cam="3d">3D</button>
+                  <button type="button" class="vp-btn" data-lab-cam="yz">Y-Z</button>
+                  <button type="button" class="vp-btn" data-lab-cam="top">Top</button>
+                  <button type="button" class="vp-btn" data-lab-cam="breach">Breach</button>
+                </div>
+              </div>
+              <div class="vp-hero-metric" aria-live="off">
+                <span class="vp-metric-kicker" id="lab-clr-kicker">FIFO (FP32) &middot; LIVE</span>
+                <div class="vp-metric-value-row">
+                  <span class="vp-metric-num" id="lab-clr-num">+570.0</span>
+                  <span class="vp-metric-unit">mm</span>
+                </div>
+                <div class="vp-metric-rule"></div>
+                <div class="vp-metric-subgrid">
+                  <div><span class="dot dot-ref"></span>Shadow Latest <strong id="lab-ref-clr">+570.0 mm</strong></div>
+                  <div><span class="dot dot-cand"></span>Min Clr <strong id="lab-min-clr">+570.0 mm</strong></div>
+                  <div><span class="dot dot-drift"></span>Backlog <strong id="lab-queue-stat">0 frames</strong></div>
+                  <div><span class="dot dot-ref"></span>Obs Age <strong id="lab-age-stat">6 ms</strong></div>
+                  <div><span class="dot dot-drift"></span>Rolling dSNR <strong id="lab-dsnr-stat">&mdash;</strong></div>
+                </div>
+              </div>
+              <div class="vp-legend" aria-hidden="true">
+                <span><i class="swatch swatch-ref"></i>Shadow Latest-pending</span>
+                <span><i class="swatch swatch-cand"></i>Your Flight Stack</span>
+                <span id="lab-gust-pill" class="vp-gust-pill" hidden>GUST ACTIVE &rarr; +y</span>
+                <span id="lab-stall-pill" class="vp-stall-pill" hidden>ORIN GPU STALLED</span>
+              </div>
+              <div class="vp-honesty-badge">
+                Client-side 500 Hz mirror &middot; Not Elodin DB evidence
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Tactile Flight-Test Director Console -->
+          <aside class="observe-sidebar lab-sidebar" aria-label="Live fault injection and qualification controls">
+            <div class="lab-section">
+              <div class="lab-sec-head">
+                <span class="micro-label">1. INJECT FAULTS LIVE</span>
+                <button type="button" class="btn-outline-sm" id="lab-reset-btn">Reset hover</button>
+              </div>
+              <p class="lab-hint">Start here: click <strong>Replay Paradox Live</strong> on FIFO, then switch to <strong>Foundry Comp</strong> and replay to watch the dual-clock repair hold the walls.</p>
+              <div class="lab-btn-grid">
+                <button type="button" class="btn-danger-hold" id="lab-hold-stall">Hold: Stall Orin GPU</button>
+                <button type="button" class="btn-primary-sm" id="lab-fire-paradox">Replay Paradox Live</button>
+                <button type="button" class="btn-outline-sm" id="lab-fire-gust">Fire Gust (3.0 m/s&sup2;)</button>
+                <button type="button" class="btn-outline-sm" data-lab-stall-ms="250">+250 ms Stall</button>
+                <button type="button" class="btn-outline-sm" data-lab-stall-ms="500">+500 ms Stall</button>
+              </div>
+            </div>
+
+            <div class="lab-section">
+              <span class="micro-label">2. CONFIGURE ALEPH FLIGHT STACK</span>
+              <div class="lab-field">
+                <span class="lab-field-label">Queue &amp; Recovery Policy</span>
+                <div class="seg-control seg-full" role="group" aria-label="Queue policy">
+                  <button type="button" class="seg-btn is-active" data-lab-policy="fifo">FIFO</button>
+                  <button type="button" class="seg-btn" data-lab-policy="latest">Latest</button>
+                  <button type="button" class="seg-btn" data-lab-policy="foundry">Foundry Comp</button>
+                </div>
+              </div>
+              <div class="lab-field">
+                <span class="lab-field-label">Orin Neural Precision (Compute Budget)</span>
+                <div class="seg-control seg-full" role="group" aria-label="Model precision">
+                  <button type="button" class="seg-btn is-active" data-lab-prec="fp32">FP32 (6 ms)</button>
+                  <button type="button" class="seg-btn" data-lab-prec="int8">INT8 (4 ms)</button>
+                </div>
+                <div class="budget-meter">
+                  <div class="budget-track"><div class="budget-fill" id="lab-budget-fill" style="width:32%"></div></div>
+                  <span class="mono-small" id="lab-budget-text">6.4 / 20.0 ms Orin frame (32%) &middot; 13.4 KB FP32</span>
+                </div>
+              </div>
+              <div class="lab-field">
+                <div class="lab-slider-head">
+                  <label for="lab-drift-slider" class="lab-field-label">Silent Decoder Bias Drift</label>
+                  <span class="mono-small" id="lab-drift-val">0.00 m/s&sup2;</span>
+                </div>
+                <input type="range" id="lab-drift-slider" class="scrubber" min="0" max="0.50" step="0.02" value="0">
+              </div>
+              <label class="lab-check-row">
+                <input type="checkbox" id="lab-recal-toggle">
+                <span>Enable Online Zero-Mean Drift Guard (ReFIT recalibration)</span>
+              </label>
+            </div>
+
+            <div class="lab-section">
+              <span class="micro-label">3. ALEPH FLIGHT QUALIFICATION CHALLENGE</span>
+              <p class="panel-sub">Select a hardware stack above, then run all 3 deterministic flight-test stages to earn certification.</p>
+              <div class="qual-stages">
+                <button type="button" class="qual-btn" data-qual-stage="1">
+                  <strong>Stage 1 &middot; Nominal Gust + 180 ms Jitter</strong>
+                  <span>Baseline envelope verification</span>
+                </button>
+                <button type="button" class="qual-btn" data-qual-stage="2">
+                  <strong>Stage 2 &middot; Orin 500 ms Thermal Stall</strong>
+                  <span>Must survive post-recovery backlog window</span>
+                </button>
+                <button type="button" class="qual-btn" data-qual-stage="3">
+                  <strong>Stage 3 &middot; Contested Corridor + Silent Drift</strong>
+                  <span>480 ms stall + &minus;0.42 m/s&sup2; drift + &le;4 ms INT8 budget</span>
+                </button>
+              </div>
+              <div class="lab-verdict" id="lab-qual-verdict" hidden></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span id="footer-provenance">MARGIN: Recovery Window &middot; Native Elodin v0.22.0 + Cranelift &middot; Offline static report</span>
+      <span class="mono-small" id="footer-counts">66 pairs &middot; 140 native branches</span>
+    </div>
+  </footer>
+
+  <!-- Native Modal Dialog: Methodology, Physical Model & Foundry Audit -->
+  <dialog id="about-dialog" class="modal-dialog" closedby="any" aria-labelledby="about-dialog-title">
+    <div class="modal-head">
+      <div>
+        <span class="micro-label">METHODOLOGY &amp; VERIFICATION</span>
+        <h1 id="about-dialog-title" class="modal-title">How MARGIN isolates queue-backlog failures</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Close methodology dialog" autofocus>&times;</button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <p>
+        <strong>Physical model:</strong> Planar Y-Z hover quadrotor (<code>1.2 kg</code>, <code>0.18 m</code> arm / exclusion radius) simulated natively in <strong>Elodin v0.22.0</strong> (<code>el.Body</code> + <code>el.six_dof</code> RK4, <code>2 ms</code> baseline with <code>1 ms</code> step refinements). A prescribed lateral wind gust (<code>3.0 m/s&sup2; sin&sup2;</code>, <code>3.0&ndash;3.8 s</code>) pushes the vehicle toward <code>+y</code>.
+      </p>
+      <p>
+        <strong>Timing fault:</strong> An observation worker (<code>50 Hz</code> capture, <code>6 ms</code> non-preemptive service) pauses at <code>3.70 s</code> for duration <code>D</code>. Both policies suffer the <em>exact same peak observation age</em> during the pause. When the worker resumes, <strong>latest-pending</strong> drops obsolete queued frames and snaps immediately to fresh state, whereas <strong>FIFO</strong> drains every stale queued snapshot sequentially, creating a post-recovery cumulative staleness excess (&int;&Delta;AoI dt) whose phase-lagged thrust pushes momentum past the <code>&minus;0.75 m</code> corridor wall.
+      </p>
+      <p>
+        <strong>Honest evidence boundary:</strong> Every trajectory, event chain, clearance margin, and drift figure in this workbench is recorded from native Elodin v0.22.0 executions. The browser never runs Elodin physics; smooth 60 FPS playback interpolates linearly between canonical 100 Hz / exact-extrema recorded samples.
+      </p>
+      <div class="modal-audit-box" id="modal-foundry-audit">
+        <span class="micro-label">ELODIN FOUNDRY STRUCTURAL AUDIT</span>
+        <p class="mono-small" id="modal-foundry-text">Auto-Ontology: 0 errors &middot; 0 truth leaks &middot; verify_contract 4/4 PASS &middot; quat_norm_precision 0.0</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <form method="dialog">
+        <button type="submit" class="btn-primary-sm">Close</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

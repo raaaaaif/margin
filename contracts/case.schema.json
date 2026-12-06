@@ -1,0 +1,190 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "margin.recovery.case.v2"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]{1,80}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^d[0-9]{4}$"
+    },
+    "role": {
+      "enum": [
+        "reference",
+        "candidate",
+        "repair",
+        "nominal"
+      ]
+    },
+    "policy": {
+      "enum": [
+        "latest",
+        "fifo"
+      ]
+    },
+    "onset_us": {
+      "const": 3700000
+    },
+    "duration_us": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 800000,
+      "multipleOf": 10000
+    },
+    "physics_dt_us": {
+      "enum": [
+        2000,
+        1000
+      ]
+    },
+    "evidence_mode": {
+      "const": "modeled_timing"
+    },
+    "model": {
+      "const": {
+        "model_id": "hover_yz_roll_v2",
+        "mass_kg": 1.2,
+        "inertia_kg_m2": [
+          0.02,
+          0.02,
+          0.04
+        ],
+        "arm_m": 0.18,
+        "gravity_mps2": 9.81,
+        "drag_ns_per_m": 0.18,
+        "thrust_min_n": 0.0,
+        "thrust_max_per_rotor_n": 7.0,
+        "motor_tau_s": 0.03,
+        "initial_position_m": [
+          0.0,
+          0.0,
+          2.0
+        ],
+        "initial_velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "initial_quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "initial_angular_rate_radps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "horizon_us": 12000000,
+        "observation_period_us": 20000,
+        "guidance_period_us": 10000,
+        "attitude_period_us": 4000,
+        "service_us": 6000,
+        "fifo_capacity": 64,
+        "guidance_kp_y": 4.0,
+        "guidance_kd_y": 2.8,
+        "guidance_kp_z": 6.0,
+        "guidance_kd_z": 4.0,
+        "horizontal_accel_limit_mps2": 4.0,
+        "vertical_feedback_limit_mps2": 3.0,
+        "roll_kp_nm": 0.8,
+        "roll_kd_nms": 0.25,
+        "tilt_limit_deg": 35.0,
+        "total_thrust_limit_n": 28.0,
+        "gust_start_us": 3000000,
+        "gust_duration_us": 800000,
+        "gust_peak_accel_mps2": 3.0,
+        "gust_scheme": "midpoint_held",
+        "boundary_half_width_m": 0.75,
+        "exclusion_radius_m": 0.18,
+        "altitude_min_m": 0.5,
+        "altitude_max_m": 3.0,
+        "recovery_start_us": 10000000,
+        "recovery_position_limit_m": 0.1,
+        "recovery_speed_limit_mps": 0.1,
+        "position_guard_m": 0.002,
+        "speed_guard_mps": 0.002,
+        "tilt_guard_rad": 0.002,
+        "noise_mode": "none",
+        "backend": "cranelift",
+        "integrator": "RK4",
+        "upstream_commit": "8fd736a923e5697ba86418220bebf1914a26f9ed",
+        "elodin_release": "0.22.0"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "run_id",
+    "case_id",
+    "role",
+    "policy",
+    "onset_us",
+    "duration_us",
+    "physics_dt_us",
+    "evidence_mode",
+    "model"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://margin.local/schema/case.v2",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "enum": [
+              "reference",
+              "repair",
+              "nominal"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "policy": {
+            "const": "latest"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "const": "candidate"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "policy": {
+            "const": "fifo"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "const": "nominal"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "duration_us": {
+            "const": 0
+          }
+        }
+      }
+    }
+  ]
+}

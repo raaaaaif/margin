@@ -1,0 +1,110 @@
+MARGIN Recovery Window v2 - field and semantic contract
+Normative companion to the master specification and three JSON schemas
+
+1. Contract scope
+
+case.schema.json fixes the input/resolved case. summary.schema.json fixes the completed run summary or explicit invalid outcome. report.schema.json fixes the browser index. Schema validation alone does not establish correct timing or physical evidence; the checks below are required. JSON must reject NaN and Infinity; numeric trace fields must be finite. Do not introduce another general schema framework.
+
+Provided case.*.json files are implementation inputs, not measured results. They use the pinned model constants and contain no fabricated source revision or measured summary. Future actual source and environment identity belongs in summary.json. A role is reference, candidate, repair, or nominal; the first/third/fourth use policy latest, candidate uses fifo. Scan pair IDs are d0000 through d0800, using zero-padded duration in milliseconds. Use distinct run IDs containing pair, role, dt, and attempt, for example d0500-candidate-h2000-a00.
+
+Within a paired evaluation, compare every case field that can affect physics, requirements, timing, and numerics; exclude only run_id, role, and policy. The pair must also share implementation source revision and environment identity. Refined dt=1000 cases have a different numerics identity, while all physical release periods remain fixed.
+
+The release case's original source revision is provenance of the originating results. A later margin verify runs the current clean implementation with the frozen physical/runtime contract and records its own revision. It must not reject a future code change solely because the commit differs from the original baseline: testing such changes is the purpose of a regression. Within the newly executed reference/candidate/repair group, source identity still matches. Dirty/uncommitted code is allowed for explicitly marked development runs; final release results require a real clean commit.
+
+2. trace.csv - exact ordered columns
+
+step,t_us,x_m,y_m,z_m,vx_mps,vy_mps,vz_mps,qx,qy,qz,qw,wx_radps,wy_radps,wz_radps,roll_rad,rotor_plus_n,rotor_minus_n,command_plus_n,command_minus_n,applied_command_id,applied_observation_id,clearance_m
+
+step, t_us, applied_command_id, and applied_observation_id are integers. All other fields are float64, written with round-trip precision. World coordinates/rates are ENU. Quaternion is scalar-last body-to-world. roll_rad=2*atan2(qx,qw) in the mission's declared small-angle range. Do not silently interchange world and body rate conventions; the planar invariant makes their x component identical here.
+
+Rows are exactly i=0..N with t_us=i*physics_dt_us, N=horizon_us/physics_dt_us. Row 0 is the initial state, with IDs -1 and the initialized hover motor thrust/command. For row i>0, physical position/velocity/quaternion/rate and rotor state are at t_i, while command fields and applied IDs refer to the ending interval [t_i-dt,t_i). This separation is intentional. Commands are the held per-rotor group command; rotor states are the final per-rotor group thrust. The interval average is exactly recoverable from the preceding state/command and declared lag equation.
+
+clearance_m=boundary_half_width_m-exclusion_radius_m-abs(y_m). It is redundant only to support native plots; analysis verifies it against the actual position. Raw x/vx/qy/qz/wy/wz fields establish the planar invariant. Validate abs(x),abs(vx),abs(qy),abs(qz),abs(wy),abs(wz)<=1e-9 and abs(norm(q)-1)<=1e-8. A symmetry violation is INVALID for this declared benchmark. Altitude/tilt/clearance violations with otherwise valid data remain physical failures.
+
+3. events.jsonl - one ordered event stream per run
+
+Every row is a JSON object with event_seq (integer from 0, strictly consecutive), t_us (nonnegative integer, nondecreasing), kind, and the exact fields below. Arrays use the indicated order. Event file identity is supplied by its parent run summary/case; no redundant UUID per event is needed.
+
+capture:
+  observation_id: 0..599
+  position_m: [y,z]
+  velocity_mps: [vy,vz]
+  This is a snapshot of this branch's own native state at that physical time.
+
+replace:
+  old_observation_id: the previous waiting item
+  new_observation_id: the new capture
+  Valid only for latest-pending; the active job is never replaced.
+
+start:
+  observation_id: captured item being removed from waiting
+  required_service_us: 6000
+  Worker is idle and not paused before starting. One start per processed item.
+
+ready:
+  observation_id: the completing active job
+  Active available service accumulated to exactly 6000 us. This item updates the completed cache. One ready per start; strictly increasing source IDs. Replaced items have neither start nor ready.
+
+guidance:
+  guidance_id: 0..1199
+  observation_id: -1 bootstrap or completed item
+  desired_roll_rad: scalar
+  desired_total_thrust_n: scalar
+  The bootstrap payload is the declared initial state, capture=ready=0, and has no capture/start/ready events. The most recent completed ID is consumed; repeated consumption of one completed item is allowed.
+
+command:
+  command_id: 0..2999
+  guidance_id: most recent guidance release
+  observation_id: inherited from that guidance
+  command_plus_n, command_minus_n: per-rotor scalar values
+  saturated: boolean
+  These values drive the upcoming physics interval and remain held until the next attitude release.
+
+All service/capture/guidance/attitude events occur on the physics grid in v2. Pause edges are read directly from case.json; do not add a general pause event language. A FIFO overflow is invalid for this bounded experiment instead of silently dropping a sample. Pending order can be reconstructed from capture/replace/start; completed cache from ready; applied control from command.
+
+4. Boundary order and lineage tests
+
+At pre_step k, credit service for the previous interval if it was available; publish due ready; check current pause state; emit capture (and replace, if needed); dispatch; emit guidance if due; emit command if due; compute motor average; integrate. Native post_step records the resulting state at (k+1)*dt.
+
+Hand fixture 1: service 6 ms, captures 0/20/40 ms, pause [0,40) ms. At 40 ms, the capture at 40 ms precedes dispatch. Latest starts observation 2 (captured at 40 ms), FIFO starts observation 0. Their first ready time is 46 ms. Subsequent FIFO ready times are 52 and 58 ms before the 60 ms capture. Latest does not finish the replaced observations 0 or 1.
+
+Hand fixture 2: sample 0 starts at 0 ms, pause [2,8) ms. It consumes 2 ms of service before the pause, none during the pause, then 4 ms afterward; ready at 12 ms. Native v2 incident starts at 3.70 s with an idle worker, but this fixture protects the small scheduler's service accounting.
+
+At 10 ms a new guidance result cannot rewrite the command issued at 8 ms. Rows at 10 and 12 ms retain that command's observation ID for the intervals ending there. The command issued at 12 ms begins influencing the row at 14 ms. The browser's selected current event state may be right-continuous, but must distinguish it from the ending-interval source stored in each state row.
+
+For a plotted applied-source age at any time inside an applied interval, use physical time minus that command's observation capture time. Source ID is held; age grows linearly until a new source changes it. For the initial bootstrap use capture time 0. Maximum guidance age is evaluated only at guidance events. It is a different measurement from continuously increasing applied-source age.
+
+5. summary.json and errors
+
+Write summary last, after trace/events/case files close and their SHA-256 digests are calculated. Complete, valid evidence has all hashes, exact counts, finite metrics, requirement margins/verdicts, real environment metadata, and source revision. sdk/cli/db version strings may include release build suffixes, but resolve to the selected 0.22.0 tuple. environment.lock_sha256 is the hash of the actual committed dependency lockfile.
+
+A known callback/validation failure produces complete=false, valid=false, pass=false, overall=INVALID, and a concise nonempty error. Available counts and actual hashes can be retained; missing hashes are null, never an invented digest. Partial metrics may be null. A process killed before writing a summary is incomplete. No result consumer may promote either form to a physical pass.
+
+Requirement values are clearance/altitude/recovery-position margins in metres, recovery-speed margin in m/s, and tilt margin in radians. Values above guard are PASS, below negative guard are FAIL, otherwise INCONCLUSIVE. Overall FAIL if any requirement FAIL; otherwise PASS if all PASS; otherwise INCONCLUSIVE. pass=true exactly when overall=PASS. Score the initial/final samples and the closed recovery window [10,12] seconds.
+
+first_clearance_crossing_us is the first canonical sample with clearance<0, independent of the guard used to resolve a comparison. It is null if absent. clearance_min_t_us is the earliest sample attaining the minimum (stable first-index tie rule). max_guidance_age_us is an integer computed from guidance t_us and the consumed capture. saturation_observed is any command.saturated.
+
+6. Pair classifications and minimum semantics
+
+Perform identity checks and evidence validation first. Unequal scenario/numerics/source/environment => INCOMPARABLE. Missing/invalid branch => INVALID. A complete reference overall PASS and candidate clearance FAIL => CLEARANCE_REGRESSION. If reference PASS and candidate FAIL only on another requirement => OTHER_REGRESSION. Both PASS and both FAIL have their separate labels. Reference FAIL / candidate PASS => REFERENCE_ONLY_FAIL. Any remaining unresolved combination is INCONCLUSIVE. The report keeps individual requirement values, so a coarse label does not hide which contract failed.
+
+For minimum eligibility require reference overall PASS and candidate clearance FAIL. The scan evaluates every 10 ms in 0..500 ms, including 0. The result is CONFIRMED only when an eligible duration exists and every shorter grid point has valid compatible evidence and a resolved false predicate. A lower candidate with clearance PASS conclusively fails the predicate even if another monitor fails; a reference overall FAIL also makes it false. If no conjunct makes it conclusively false and a relevant guard status is inconclusive, it remains unresolved. Record all unresolved durations; never treat missing/invalid/inconclusive as passing.
+
+If an eligible candidate exists above an unresolved lower point, status=UNRESOLVED with the smallest confirmed candidate duration and the gaps. If no eligible case and no unresolved points exist, status=NONE with duration=null. If no eligible case but unresolved points exist, status=UNRESOLVED with duration=null. Label every result with fixed onset 3.70 s, range 0..500 ms, resolution 10 ms. No continuous or global minimum claim follows.
+
+The stored experiment_grid.csv contains 66 pair definitions. Generate two native case files / plan rows per definition. Add one distinct 500 ms repair and five normal 1 ms refinement branches: nominal latest, headline latest/FIFO, selected minimum latest/FIFO. If minimum and headline coincide, executing them separately is allowed; reuse must be reported. If minimum is unresolved/missing, do not fabricate a minimum refinement or a successful release minimum.
+
+7. report index and plot payload
+
+The index obeys report.schema.json. Paths are relative to report root and stay within it. The model's true evidence_mode is visible: release data must be modeled_timing. planning_calculation and fixture exist only for explicitly labeled design/test displays and are rejected by release verification. Default case is d0500. A case with invalid/missing plot data is listed with its actual state and disabled trace action, not silently omitted.
+
+Each plot JSON contains schema='margin.recovery.plot.v2', case_id, duration_us, onset_us, horizon_us, evidence_mode, an array of variants, and the relevant summary values. Each variant contains role, policy, trace arrays with equal length (t_us,y_m,z_m,roll_rad,clearance_m,applied_observation_id,applied_command_id), and ordered full events for that selected branch. Use explicit named arrays, not positionally undocumented tuples. Canonical capture times and command event times permit exact source-age rendering. Include exact extrema, first-crossing, and pause-edge points in the 100 Hz pose display selection. Optional repair is a real separately executed variant.
+
+At a cursor that falls between physics samples, interpolate only the pose for smooth display and identify that display interpolation. Keep physical verdicts/extrema from full canonical samples. Event IDs/source changes use exact event times. A tooltip can show the nearest canonical sample and its actual applied lineage. Do not smooth a step into a source ID that never existed.
+
+8. Accepted regression file
+
+cases/recovery-window.json uses schema='margin.recovery.regression.v2', an experiment object with the frozen model, onset/duration/dt; policies={reference:latest,candidate:fifo,repair:latest}; expected={reference:PASS,candidate_clearance:FAIL,repair:PASS}; and origin containing actual source/environment and summary hashes. Generate this small file from the measured headline 500 ms trio after validation. The initial package does not include a fake filled release case.
+
+margin verify reads these fixed expectations, executes the current implementation at the pinned runtime, and writes fresh actual evidence. It does not update expected or origin. Physical outcome change returns 1, invalid execution 2, incompatibility 3, and all expected outcomes 0. Git review is the only baseline-change mechanism required.
+

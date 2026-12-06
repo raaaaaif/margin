@@ -1,0 +1,30 @@
+# Python / uv / test artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Local Elodin v0.22.0 binaries & wheel cache
+.tools/
+.wheels/
+
+# Machine-specific environment record (copied into out/release/ on assembly)
+environment.json
+
+# Generated experiment / probe / release outputs
+out/
+
+# Local continuous-context harness & planning cross-check reference
+.harness/
+reference_calc/
+
+# OS / editor noise
+.DS_Store
+*.db-wal
+*.db-shm
+.env*
+.elodin-schematic-*.kdl
+assets/

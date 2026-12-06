@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "margin-recovery-window"
+version = "2.0.0"
+description = "MARGIN: Recovery Window — Elodin-native observation-worker recovery incident lab"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "elodin==0.22.0",
+]
+
+[project.scripts]
+margin = "margin.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "jsonschema>=4.23",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["margin"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

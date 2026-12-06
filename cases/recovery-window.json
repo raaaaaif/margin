@@ -1,0 +1,157 @@
+{
+  "schema": "margin.recovery.regression.v2",
+  "case_id": "d0500",
+  "evidence_mode": "modeled_timing",
+  "experiment": {
+    "onset_us": 3700000,
+    "duration_us": 500000,
+    "physics_dt_us": 2000,
+    "model": {
+      "model_id": "hover_yz_roll_v2",
+      "mass_kg": 1.2,
+      "inertia_kg_m2": [
+        0.02,
+        0.02,
+        0.04
+      ],
+      "arm_m": 0.18,
+      "gravity_mps2": 9.81,
+      "drag_ns_per_m": 0.18,
+      "thrust_min_n": 0.0,
+      "thrust_max_per_rotor_n": 7.0,
+      "motor_tau_s": 0.03,
+      "initial_position_m": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "initial_velocity_mps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_quaternion_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "initial_angular_rate_radps": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "horizon_us": 12000000,
+      "observation_period_us": 20000,
+      "guidance_period_us": 10000,
+      "attitude_period_us": 4000,
+      "service_us": 6000,
+      "fifo_capacity": 64,
+      "guidance_kp_y": 4.0,
+      "guidance_kd_y": 2.8,
+      "guidance_kp_z": 6.0,
+      "guidance_kd_z": 4.0,
+      "horizontal_accel_limit_mps2": 4.0,
+      "vertical_feedback_limit_mps2": 3.0,
+      "roll_kp_nm": 0.8,
+      "roll_kd_nms": 0.25,
+      "tilt_limit_deg": 35.0,
+      "total_thrust_limit_n": 28.0,
+      "gust_start_us": 3000000,
+      "gust_duration_us": 800000,
+      "gust_peak_accel_mps2": 3.0,
+      "gust_scheme": "midpoint_held",
+      "boundary_half_width_m": 0.75,
+      "exclusion_radius_m": 0.18,
+      "altitude_min_m": 0.5,
+      "altitude_max_m": 3.0,
+      "recovery_start_us": 10000000,
+      "recovery_position_limit_m": 0.1,
+      "recovery_speed_limit_mps": 0.1,
+      "position_guard_m": 0.002,
+      "speed_guard_mps": 0.002,
+      "tilt_guard_rad": 0.002,
+      "noise_mode": "none",
+      "backend": "cranelift",
+      "integrator": "RK4",
+      "upstream_commit": "8fd736a923e5697ba86418220bebf1914a26f9ed",
+      "elodin_release": "0.22.0"
+    }
+  },
+  "policies": {
+    "reference": "latest",
+    "candidate": "fifo",
+    "repair": "latest"
+  },
+  "thresholds_and_guards": {
+    "clearance_guard_m": 0.002,
+    "altitude_guard_m": 0.002,
+    "tilt_guard_rad": 0.002,
+    "recovery_position_guard_m": 0.002,
+    "recovery_speed_guard_mps": 0.002,
+    "repeatability_pos_tol_m": 1e-08,
+    "repeatability_vel_tol_mps": 1e-08,
+    "repeatability_roll_tol_rad": 1e-08
+  },
+  "expected": {
+    "reference": "PASS",
+    "candidate_clearance": "FAIL",
+    "repair": "PASS",
+    "pair_classification": "CLEARANCE_REGRESSION"
+  },
+  "origin": {
+    "source": {
+      "implementation_commit": "fdc6799069c0a246870f81e269a014ade179970d",
+      "dirty": false,
+      "upstream_commit": "8fd736a923e5697ba86418220bebf1914a26f9ed"
+    },
+    "environment": {
+      "python": "3.13.13",
+      "platform": "Darwin-27.2.0",
+      "architecture": "arm64",
+      "sdk": "0.22.0",
+      "cli": "elodin 0.22.0+8fd736a",
+      "db": "elodin-db 0.22.0+8fd736a",
+      "backend": "cranelift",
+      "lock_sha256": "1994b97de1031ce772b0babecc2a9242a017b4915e23565ad37c5f205a09ea4e"
+    },
+    "summary_hashes": {
+      "reference": "f4f91b06a66cbac40d2eae0e95da193531f450ee2284172ee0ef847294c3506e",
+      "candidate": "e412820d777494ef789360094f0c0d4d6e64f7642d44b1aa9b1a432942b57c76",
+      "repair": "86c367ba95e7301fd46db06358ba8cd078bd6003c785bf92340b2604a6214ab9"
+    },
+    "artifact_hashes": {
+      "reference": {
+        "case_sha256": "639509244b6a15eee75f47d3cea73831efc5bf5fc72437a407921922201d8b24",
+        "trace_sha256": "61432171c7a947e2931a269581379464e7839ad0f74a33504f0e023fa8d3e7bf",
+        "events_sha256": "62a7a03f8f1fce7e280ea21d871fd952b67098fb7331797410e4fce987c6a947"
+      },
+      "candidate": {
+        "case_sha256": "fd02a2b5a768e242dd3d3b578579cef5473f53497e6a8db4cbda139774259933",
+        "trace_sha256": "ec3ceee31b2b4c96f514ef1beee857d69bba4a2b869dd230ea0731853a2b30bd",
+        "events_sha256": "fbae498a855d91e27f3b26087706b1e292995800178abca850b73bb3f1aa0029"
+      },
+      "repair": {
+        "case_sha256": "650be4cbbe9d1bcb299d5851f266240af03a4c50cecf77c0c73a681a74eaa7c2",
+        "trace_sha256": "61432171c7a947e2931a269581379464e7839ad0f74a33504f0e023fa8d3e7bf",
+        "events_sha256": "62a7a03f8f1fce7e280ea21d871fd952b67098fb7331797410e4fce987c6a947"
+      }
+    },
+    "measured": {
+      "reference_clearance_m": 0.11654581543404302,
+      "candidate_clearance_m": -0.09322650616722827,
+      "repair_clearance_m": 0.11654581543404302,
+      "max_guidance_age_us": 520000,
+      "first_clearance_crossing_us": 4982000,
+      "clearance_min_t_us": 5214000,
+      "repeatability_max_pos_diff_m": 0.0,
+      "minimum_witness_duration_us": 470000
+    }
+  },
+  "reproduction": {
+    "setup": "uv sync --locked",
+    "verify": "uv run margin verify cases/recovery-window.json --out out/verify",
+    "replay": "uv run margin replay out/scan --duration-ms 500",
+    "report": "uv run margin report out/scan --serve"
+  }
+}

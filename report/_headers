@@ -1,0 +1,18 @@
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/plots_fast/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/aleph_bench.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/index.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+/meta.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

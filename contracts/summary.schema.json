@@ -1,0 +1,829 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "margin.recovery.summary.v2"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "enum": [
+        "reference",
+        "candidate",
+        "repair",
+        "nominal"
+      ]
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "overall": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INCONCLUSIVE",
+        "INVALID"
+      ]
+    },
+    "evidence_mode": {
+      "const": "modeled_timing"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "implementation_commit": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|uncommitted)$"
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "upstream_commit": {
+          "const": "8fd736a923e5697ba86418220bebf1914a26f9ed"
+        }
+      },
+      "required": [
+        "implementation_commit",
+        "dirty",
+        "upstream_commit"
+      ],
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sdk": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cli": {
+          "type": "string",
+          "minLength": 1
+        },
+        "db": {
+          "type": "string",
+          "minLength": 1
+        },
+        "backend": {
+          "const": "cranelift"
+        },
+        "lock_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "python",
+        "platform",
+        "architecture",
+        "sdk",
+        "cli",
+        "db",
+        "backend",
+        "lock_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "state_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "captures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "guidance_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attitude_commands": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "starts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replacements": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "state_rows",
+        "captures",
+        "guidance_calls",
+        "attitude_commands",
+        "starts",
+        "completions",
+        "replacements"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "object",
+      "properties": {
+        "case_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trace_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "events_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "case_sha256",
+        "trace_sha256",
+        "events_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "requirements": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "clearance": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "enum": [
+                    "m",
+                    "m/s",
+                    "rad"
+                  ]
+                },
+                "guard": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "guard",
+                "verdict"
+              ],
+              "additionalProperties": false
+            },
+            "altitude": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "enum": [
+                    "m",
+                    "m/s",
+                    "rad"
+                  ]
+                },
+                "guard": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "guard",
+                "verdict"
+              ],
+              "additionalProperties": false
+            },
+            "tilt": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "enum": [
+                    "m",
+                    "m/s",
+                    "rad"
+                  ]
+                },
+                "guard": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "guard",
+                "verdict"
+              ],
+              "additionalProperties": false
+            },
+            "recovery_position": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "enum": [
+                    "m",
+                    "m/s",
+                    "rad"
+                  ]
+                },
+                "guard": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "guard",
+                "verdict"
+              ],
+              "additionalProperties": false
+            },
+            "recovery_speed": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "enum": [
+                    "m",
+                    "m/s",
+                    "rad"
+                  ]
+                },
+                "guard": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "guard",
+                "verdict"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "clearance",
+            "altitude",
+            "tilt",
+            "recovery_position",
+            "recovery_speed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metrics": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "clearance_m": {
+              "type": "number"
+            },
+            "clearance_min_t_us": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12000000
+            },
+            "first_clearance_crossing_us": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_guidance_age_us": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12000000
+            },
+            "max_abs_y_m": {
+              "type": "number"
+            },
+            "min_z_m": {
+              "type": "number"
+            },
+            "max_z_m": {
+              "type": "number"
+            },
+            "max_abs_roll_rad": {
+              "type": "number"
+            },
+            "recovery_position_max_m": {
+              "type": "number"
+            },
+            "recovery_speed_max_mps": {
+              "type": "number"
+            },
+            "saturation_observed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "clearance_m",
+            "clearance_min_t_us",
+            "first_clearance_crossing_us",
+            "max_guidance_age_us",
+            "max_abs_y_m",
+            "min_z_m",
+            "max_z_m",
+            "max_abs_roll_rad",
+            "recovery_position_max_m",
+            "recovery_speed_max_mps",
+            "saturation_observed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "run_id",
+    "case_id",
+    "role",
+    "complete",
+    "valid",
+    "pass",
+    "overall",
+    "evidence_mode",
+    "source",
+    "environment",
+    "counts",
+    "files",
+    "requirements",
+    "metrics",
+    "error"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://margin.local/schema/summary.v2",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "valid": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "complete": {
+            "const": true
+          },
+          "overall": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "INCONCLUSIVE"
+            ]
+          },
+          "requirements": {
+            "type": "object",
+            "properties": {
+              "clearance": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "enum": [
+                      "m",
+                      "m/s",
+                      "rad"
+                    ]
+                  },
+                  "guard": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "verdict": {
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INCONCLUSIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "guard",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              },
+              "altitude": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "enum": [
+                      "m",
+                      "m/s",
+                      "rad"
+                    ]
+                  },
+                  "guard": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "verdict": {
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INCONCLUSIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "guard",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              },
+              "tilt": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "enum": [
+                      "m",
+                      "m/s",
+                      "rad"
+                    ]
+                  },
+                  "guard": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "verdict": {
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INCONCLUSIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "guard",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              },
+              "recovery_position": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "enum": [
+                      "m",
+                      "m/s",
+                      "rad"
+                    ]
+                  },
+                  "guard": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "verdict": {
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INCONCLUSIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "guard",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              },
+              "recovery_speed": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "enum": [
+                      "m",
+                      "m/s",
+                      "rad"
+                    ]
+                  },
+                  "guard": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "verdict": {
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INCONCLUSIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "guard",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "clearance",
+              "altitude",
+              "tilt",
+              "recovery_position",
+              "recovery_speed"
+            ],
+            "additionalProperties": false
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "clearance_m": {
+                "type": "number"
+              },
+              "clearance_min_t_us": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12000000
+              },
+              "first_clearance_crossing_us": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12000000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max_guidance_age_us": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12000000
+              },
+              "max_abs_y_m": {
+                "type": "number"
+              },
+              "min_z_m": {
+                "type": "number"
+              },
+              "max_z_m": {
+                "type": "number"
+              },
+              "max_abs_roll_rad": {
+                "type": "number"
+              },
+              "recovery_position_max_m": {
+                "type": "number"
+              },
+              "recovery_speed_max_mps": {
+                "type": "number"
+              },
+              "saturation_observed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "clearance_m",
+              "clearance_min_t_us",
+              "first_clearance_crossing_us",
+              "max_guidance_age_us",
+              "max_abs_y_m",
+              "min_z_m",
+              "max_z_m",
+              "max_abs_roll_rad",
+              "recovery_position_max_m",
+              "recovery_speed_max_mps",
+              "saturation_observed"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "null"
+          },
+          "files": {
+            "type": "object",
+            "properties": {
+              "case_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "trace_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "events_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "case_sha256",
+              "trace_sha256",
+              "events_sha256"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "overall": {
+            "const": "PASS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "valid": {
+            "const": true
+          },
+          "complete": {
+            "const": true
+          },
+          "pass": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "pass": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "valid": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "complete": {
+            "const": false
+          },
+          "overall": {
+            "const": "INVALID"
+          },
+          "error": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

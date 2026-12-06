@@ -1,0 +1,206 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "margin.recovery.report.v2"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_mode": {
+      "enum": [
+        "modeled_timing",
+        "planning_calculation",
+        "fixture"
+      ]
+    },
+    "default_case_id": {
+      "const": "d0500"
+    },
+    "onset_us": {
+      "const": 3700000
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration_us": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "classification": {
+            "enum": [
+              "BOTH_PASS",
+              "CLEARANCE_REGRESSION",
+              "OTHER_REGRESSION",
+              "BOTH_FAIL",
+              "REFERENCE_ONLY_FAIL",
+              "INCONCLUSIVE",
+              "INVALID",
+              "INCOMPARABLE"
+            ]
+          },
+          "reference_summary": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+          },
+          "candidate_summary": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_clearance_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "candidate_clearance_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "duration_us",
+          "classification",
+          "reference_summary",
+          "candidate_summary",
+          "plot",
+          "reference_clearance_m",
+          "candidate_clearance_m"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "minimum": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "CONFIRMED",
+            "UNRESOLVED",
+            "NONE"
+          ]
+        },
+        "duration_us": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "onset_us": {
+          "const": 3700000
+        },
+        "range_us": {
+          "const": [
+            0,
+            500000
+          ]
+        },
+        "step_us": {
+          "const": 10000
+        },
+        "unresolved_duration_us": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "status",
+        "duration_us",
+        "onset_us",
+        "range_us",
+        "step_us",
+        "unresolved_duration_us",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "repair": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "type": "string",
+              "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+            },
+            "plot": {
+              "type": "string",
+              "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+            }
+          },
+          "required": [
+            "case_id",
+            "summary",
+            "plot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reproduce_command_template": {
+      "type": "string",
+      "minLength": 1
+    },
+    "native_replay_command_template": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema",
+    "title",
+    "evidence_mode",
+    "default_case_id",
+    "onset_us",
+    "cases",
+    "minimum",
+    "repair",
+    "reproduce_command_template",
+    "native_replay_command_template"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://margin.local/schema/report.v2"
+}
