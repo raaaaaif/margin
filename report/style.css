@@ -342,6 +342,10 @@ code, .mono, .mono-small, .mono-val {
   margin-bottom: 16px;
 }
 
+.scenario-bar[hidden] {
+  display: none;
+}
+
 .scenario-select-wrap {
   flex: 1;
   min-width: 0;
@@ -690,7 +694,7 @@ code, .mono, .mono-small, .mono-val {
   left: 16px;
   z-index: 4;
   pointer-events: none;
-  max-width: 236px;
+  max-width: 276px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   background: rgba(16, 23, 28, 0.78);
@@ -703,6 +707,7 @@ code, .mono, .mono-small, .mono-val {
   font-size: 11px;
   color: rgba(203, 218, 228, 0.74);
   margin-bottom: 2px;
+  white-space: nowrap;
 }
 
 .vp-metric-value-row {
