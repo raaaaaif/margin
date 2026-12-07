@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00.000 --> 00:04.000
+MARGIN: Recovery Window. A flight-software testbench I built on Elodin v0.22.0 to catch subtle timing crashes in autonomous drones.
+
+00:04.000 --> 00:10.700
+The paradox: When a drone's AI chip freezes mid-gust, two message queues hit the same 520 ms peak lag, yet only one crashes after recovering.
+
+00:10.700 --> 00:15.440
+Built to read in 15 seconds. Modern flight computers split fast motor control from a slower AI chip. This top brief explains the exact bug before you inspect data.
+
+00:15.440 --> 00:20.030
+Watch the flight live in 3D. A crosswind pushes the quadrotor toward the wall right as its onboard AI chip freezes for half a second.
+
+00:20.030 --> 00:25.630
+Why the red drone crashes. Dropping old messages snaps straight to fresh data. Replaying the backlog in order (FIFO) feeds stale commands for 162 ms, pushing the wrong way.
+
+00:25.630 --> 00:33.670
+Impact 782 ms after recovery. Built-up momentum carries the red drone 93 mm past the corridor wall, even though its sensors have been fresh again for over half a second.
+
+00:33.670 --> 00:36.660
+Forensic flight traces. Every chart stays locked to the 3D replay so you can trace exactly how a brief computer pause turns into a delayed wall hit.
+
+00:36.660 --> 00:42.910
+Catching trouble 610 ms early. Comparing both paths spots the drone drifting off course well before impact. The red shaded wedge shows extra time spent flying on stale data.
+
+00:42.910 --> 00:48.530
+Proof of the root cause. At the exact crash moment, both drones read the exact same fresh sensor frame, proving leftover backlog momentum caused the wall hit.
+
+00:48.530 --> 00:53.820
+Modeled on Elodin Aleph. Maps a real split-chip stack: a 500 Hz motor microcontroller talking over elodin-db to a 50 Hz Jetson Orin AI module.
+
+00:53.820 --> 00:57.570
+Neural control shrunk for edge chips. I trained a compact neural flight estimator and quantized its weights 3.5x smaller (INT8), matching full-precision flight within 0.6 mm.
+
+00:57.570 --> 01:03.260
+Automated fix via Elodin Foundry. An automated optimizer discovered a dual-clock timing compensator that lets the crashing queue clear the wall with +208 mm to spare.
+
+01:03.260 --> 01:08.710
+Audited for zero cheating. Elodin Foundry verifies the AI never peeks at hidden simulator state, while confirming the timing fix causes zero slowdown in normal flight.
+
+01:08.710 --> 01:14.130
+Automated stress-test & audit. Foundry hunts for the worst crash combination across 36 trials (289 mm loss), then independently verifies every raw physics database.
+
+01:14.130 --> 01:20.210
+66 flights map the tipping point. Testing every stall length in 10 ms steps pinpoints the first wall crash at 470 ms, while trajectory drift flags trouble earlier at 170 ms.
+
+01:20.210 --> 01:24.590
+Interactive Live Flight Lab. A real-time 500 Hz physics sandbox right in the browser where you can freeze the AI chip live, fire wind gusts, and test fixes yourself.
+
+01:24.590 --> 01:27.170
+Upgrade the flight stack live. Switch on the Foundry timing fix, shrink the AI model to fast INT8 (24% compute load), and enable live sensor drift correction.
+
+01:27.170 --> 01:32.760
+Stage 3 Qualification Challenge. Throw every failure at once: a 480 ms chip freeze, hidden sensor drift, and a strict 4 ms compute limit. Watch it hold the corridor live.
+
+01:32.760 --> 01:36.800
+Qualified under all faults. The upgraded stack passes Stage 3 with +189.4 mm to spare, showing how timing repair, INT8 sizing, and drift correction work together.
+
+01:36.800 --> 01:42.650
+Streams live into Elodin Editor. The same recorded flights stream all 19 telemetry channels and alerts straight into Elodin's native Apple Metal 3D desktop Editor.
+
+01:42.650 --> 01:45.920
+One command reproduces everything. Zero simulator drift on readback, compact 2.48 MiB database archives, and 75 automated tests backing a portable regression gate.
+
+01:45.920 --> 01:52.730
+Try it live right now. Explore the 3D workbench and Live Flight Lab at margin-workbench.pages.dev, or clone the full project at github.com/raaaaaif/margin.

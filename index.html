@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>MARGIN: Recovery Window Launch Demo (1080p)</title>
+  <meta name="description" content="Watch the full uncompressed 1080p launch walkthrough of MARGIN: Recovery Window built on native Elodin v0.22.0: 3D corridor replay, FIFO queue drain, JAX FP32/INT8 Aleph neural bench, Elodin Foundry audit and repair, Live Flight Lab, and Apple Metal Elodin Editor streaming.">
+  <meta property="og:title" content="MARGIN: Recovery Window Launch Demo (1080p)">
+  <meta property="og:description" content="Flight-software timing, stored-reference drift, and Aleph neural validation workbench built on native Elodin v0.22.0.">
+  <meta property="og:image" content="https://raaaaaif.github.io/margin/demo_poster.png">
+  <meta property="og:type" content="video.other">
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg-dark: #070b10;
+      --surface-dark: #0e141c;
+      --surface-hover-dark: #151e2a;
+      --border-dark: rgba(255, 255, 255, 0.11);
+      --text-dark: #f2f5f8;
+      --muted-dark: #94a3b8;
+      --accent-dark: #3bd6a7;
+      --accent-soft-dark: rgba(59, 214, 167, 0.14);
+
+      --bg-light: #f4f6f9;
+      --surface-light: #ffffff;
+      --surface-hover-light: #edf1f6;
+      --border-light: rgba(15, 23, 42, 0.12);
+      --text-light: #0f172a;
+      --muted-light: #475569;
+      --accent-light: #0d946e;
+      --accent-soft-light: rgba(13, 148, 110, 0.12);
+
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-hover: var(--surface-hover-dark);
+      --border: var(--border-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --accent: var(--accent-dark);
+      --accent-soft: var(--accent-soft-dark);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-hover: var(--surface-hover-light);
+        --border: var(--border-light);
+        --text: var(--text-light);
+        --muted: var(--muted-light);
+        --accent: var(--accent-light);
+        --accent-soft: var(--accent-soft-light);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      accent-color: var(--accent);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover, a:focus-visible {
+      text-decoration: underline;
+    }
+
+    .shell {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      padding: clamp(1rem, 2.5vw, 1.75rem);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .nav-link.is-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .nav-link:hover, .nav-link:focus-visible {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .theater {
+      color-scheme: dark;
+      background: #04060a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.38);
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background: #04060a;
+    }
+
+    .chapters-section h2 {
+      margin: 0 0 0.65rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .chapter-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .chapter-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .chapter-btn:hover, .chapter-btn:focus-visible {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .chapter-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .chapter-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .chapter-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .chapter-btn.is-active .chapter-time::after {
+      content: "  [Playing]";
+    }
+
+    footer {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      padding: 0.85rem clamp(1rem, 2.5vw, 1.75rem) 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="title-group">
+        <h1>MARGIN: Recovery Window Launch Demo</h1>
+        <p>Full uncompressed 1080p master (1:52, 30 fps, 48 kHz stereo) built on native Elodin v0.22.0</p>
+      </div>
+      <nav aria-label="Project links">
+        <ul>
+          <li><a class="nav-link is-primary" href="https://margin-workbench.pages.dev">Open Live 3D Workbench</a></li>
+          <li><a class="nav-link" href="https://github.com/raaaaaif/margin">Back to GitHub Repo</a></li>
+          <li><a class="nav-link" href="https://github.com/raaaaaif/margin/releases/download/v1.0.0/margin_v4_launch_demo_1080p.mp4">Download MP4 (27.3 MB)</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section class="theater" aria-label="Demo video player">
+        <video
+          id="demo-video"
+          controls
+          playsinline
+          preload="metadata"
+          width="1920"
+          height="1080"
+          poster="demo_poster.png"
+        >
+          <source src="margin_v4_launch_demo_1080p.mp4" type="video/mp4">
+          <track src="captions.vtt" kind="captions" srclang="en" label="English">
+          Your browser does not support embedded MP4 playback. You can download the video from the link above.
+        </video>
+      </section>
+
+      <section class="chapters-section" aria-label="Video chapters">
+        <h2>Jump to Chapter</h2>
+        <ul class="chapter-list">
+          <li>
+            <button type="button" class="chapter-btn is-active" data-seek="0" aria-current="true">
+              <span class="chapter-time">0:00</span>
+              <span class="chapter-name">The Paradox</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-btn" data-seek="10.70">
+              <span class="chapter-time">0:11</span>
+              <span class="chapter-name">3D Replay &amp; FIFO Queue</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-btn" data-seek="33.67">
+              <span class="chapter-time">0:34</span>
+              <span class="chapter-name">Forensics &amp; Lineage</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-btn" data-seek="48.53">
+              <span class="chapter-time">0:49</span>
+              <span class="chapter-name">Aleph INT8 &amp; Foundry</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-btn" data-seek="74.13">
+              <span class="chapter-time">1:14</span>
+              <span class="chapter-name">Sweep &amp; Live Flight Lab</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="chapter-btn" data-seek="96.80">
+              <span class="chapter-time">1:37</span>
+              <span class="chapter-name">Native Apple Metal Editor</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>MARGIN: Recovery Window v1.0.0 · Native Elodin v0.22.0</span>
+    <span>Click any chapter above to jump straight to that timestamp.</span>
+  </footer>
+
+  <script>
+    (() => {
+      const video = document.getElementById("demo-video");
+      const buttons = Array.from(document.querySelectorAll(".chapter-btn"));
+      const starts = buttons.map((b) => Number(b.dataset.seek));
+
+      const setActive = (idx) => {
+        buttons.forEach((btn, i) => {
+          const active = i === idx;
+          btn.classList.toggle("is-active", active);
+          if (active) {
+            btn.setAttribute("aria-current", "true");
+          } else {
+            btn.removeAttribute("aria-current");
+          }
+        });
+      };
+
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => {
+          video.currentTime = starts[idx];
+          setActive(idx);
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {});
+          }
+        });
+      });
+
+      video.addEventListener("timeupdate", () => {
+        const t = video.currentTime;
+        let current = 0;
+        for (let i = 0; i < starts.length; i += 1) {
+          if (t >= starts[i] - 0.15) current = i;
+        }
+        setActive(current);
+      });
+    })();
+  </script>
+</body>
+</html>
