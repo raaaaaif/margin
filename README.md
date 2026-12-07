@@ -4,6 +4,8 @@ A flight-software timing validation workbench built on native Elodin `v0.22.0`, 
 
 Live interactive workbench: https://margin-workbench.pages.dev
 
+https://github.com/user-attachments/assets/251e7aaf-e614-49c6-8d33-5deffdc9fa51
+
 ## The Problem
 
 On a split-compute flight computer like Elodin Aleph, a hard real-time inner loop (STM32H757 at 500 Hz) depends on a slower Linux/GPU perception or guidance worker (Jetson Orin NX at 50 Hz) communicating over `elodin-db`. When the async worker stalls during a disturbance, queued sensor observations pile up.
