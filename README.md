@@ -2,9 +2,11 @@
 
 A flight-software timing validation workbench built on native Elodin `v0.22.0`, starting from the patterns in Elodin's [`examples/monte-carlo`](https://github.com/elodin-sys/elodin/tree/main/examples/monte-carlo) and [`examples/db-client`](https://github.com/elodin-sys/elodin/tree/main/examples/db-client).
 
-Live interactive workbench: https://margin-workbench.pages.dev
+## Demo Video and Live Workbench
 
-https://github.com/user-attachments/assets/251e7aaf-e614-49c6-8d33-5deffdc9fa51
+[![Watch MARGIN: Recovery Window Launch Demo (1080p, 1:52)](docs/demo_poster.png)](https://raaaaaif.github.io/margin/)
+
+[Watch the full uncompressed 1080p launch walkthrough in your browser](https://raaaaaif.github.io/margin/) (3D corridor replay, FIFO queue drain, synchronized drift and observation-age traces, JAX FP32/INT8 Aleph neural bench, Elodin Foundry audit and repair, interactive 500 Hz Live Flight Lab, and native Apple Metal Elodin Editor streaming), open the [live interactive 3D workbench](https://margin-workbench.pages.dev), or grab the raw MP4 directly from the [v1.0.0 release](https://github.com/raaaaaif/margin/releases/download/v1.0.0/margin_v4_launch_demo_1080p.mp4).
 
 ## The Problem
 
